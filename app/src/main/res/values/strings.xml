@@ -1,0 +1,4 @@
+<resources>
+  <string name="app_name">椒盐音乐媒体启动接收器</string>
+  <string name="app_description">当接收到 MEDIA_PLAY 按键事件时启动椒盐音乐</string>
+</resources>
