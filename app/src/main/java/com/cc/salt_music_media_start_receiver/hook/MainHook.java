@@ -25,7 +25,6 @@ public class MainHook implements IXposedHookLoadPackage {
           new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
-              XposedBridge.log("hook music method: " + param.method.getName());
               Context context = (Context) param.args[0];
               Intent intent = (Intent) param.args[1];
 
@@ -51,28 +50,37 @@ public class MainHook implements IXposedHookLoadPackage {
 
               // 启动服务
               sendIntent(context, packageName);
+
               new Thread(() -> {
                 try {
-                  // 等一些时间，不然Color15控制中心不会更新状态图标
                   Thread.sleep(500);
-                  sendIntent(context, packageName);
+                  // 调用播放函数
+                  playMusic(lpparam.classLoader);
                 } catch (InterruptedException e) {
                   throw new RuntimeException(e);
                 }
               }).start();
 
+
               // 不再执行原来的方法
               param.setResult(null);
             }
           });
+
+      XposedBridge.log("hook salt music package: " + packageName);
     }
 
+  }
+
+  private static void playMusic(ClassLoader classLoader) {
+    Class<?> musicControllerClass = XposedHelpers.findClass("com.salt.music.service.MusicController", classLoader);
+    Object o71 = XposedHelpers.getStaticObjectField(musicControllerClass, "އ");
+    XposedHelpers.callMethod(o71, "ԭ");
   }
 
   private void sendIntent(Context context, String packageName) {
     Intent in = new Intent();
     in.setComponent(new ComponentName(packageName, "com.salt.music.service.MusicService"));
-    in.setAction("com.salt.music.play_or_pause");
     context.startForegroundService(in);
   }
 }
